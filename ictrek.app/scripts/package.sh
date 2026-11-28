@@ -39,7 +39,7 @@ usage() {
 Usage:
   ./scripts/package.sh
 
-Creates one pull-mode VOS package for all six profiles. Image repositories and
+Creates one pull-mode VOS package for all seven hardware Profiles. Image repositories and
 tags are read from the shared Feishu component table; the package never embeds
 Docker image archives.
 EOF
@@ -173,21 +173,26 @@ import tarfile
 import yaml
 
 expected = {
-    "amd-with-cuda": {"arch": "amd64", "software": ["cuda"]},
-    "amd-without-cuda": {"arch": "amd64"},
-    "arm-with-cuda": {
+    "amd-cuda": {"arch": "amd64", "software": ["cuda"]},
+    "amd-cpu": {"arch": "amd64"},
+    "arm-cuda": {
         "device-type": "generic",
         "arch": "arm64",
         "software": ["cuda"],
     },
-    "arm-without-cuda": {"arch": "arm64"},
-    "l4t": {
-        "device-type": [{"any-of": ["l4t", "jetson"]}],
+    "arm-cpu": {"arch": "arm64"},
+    "jetson-orin": {
+        "device-type": [{"any-of": ["jetson-orin", "l4t", "jetson"]}],
         "arch": "arm64",
         "software": ["cuda"],
     },
-    "thor-spark": {
-        "device-type": [{"any-of": ["thor-spark", "thor"]}],
+    "jetson-thor": {
+        "device-type": [{"any-of": ["jetson-thor", "thor", "thor-spark"]}],
+        "arch": "arm64",
+        "software": ["cuda"],
+    },
+    "dgx-spark": {
+        "device-type": [{"any-of": ["dgx-spark", "spark"]}],
         "arch": "arm64",
         "software": ["cuda"],
     },
