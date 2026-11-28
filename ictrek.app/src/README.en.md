@@ -1,5 +1,7 @@
 # V-ChatCut
 
+Keep app storage when upgrading and explicitly select the matching canonical Profile. `amd-with-cuda` → `amd-cuda`, `amd-without-cuda` → `amd-cpu`, `arm-with-cuda` → `arm-cuda`, `arm-without-cuda` → `arm-cpu`, `l4t` → `jetson-orin`, `thor-spark` → `jetson-thor`. On a device that reports DGX Spark, select `dgx-spark` for the old `thor-spark`. Provide the new `profiles` explicitly for API upgrades. Select the matching old Profile on rollback. Application APIs stay the same.
+
 In VOS, open **Application Management → App Drawer → V-ChatCut → API documentation**.
 
 After installation, open the app from **V-ChatCut** in the VOS top-level navigation.

@@ -83,7 +83,7 @@ x-v-chatcut-backend-gpu-base: &v-chatcut-backend-gpu-base
 services:
   v-chatcut-frontend-amd-with-cuda:
     <<: *v-chatcut-frontend-base
-    profiles: ["amd-with-cuda"]
+    profiles: ["amd-cuda"]
     image: ${V_CHATCUT_FRONTEND_AMD_IMAGE}
     pull_policy: always
     depends_on:
@@ -92,7 +92,7 @@ services:
 
   v-chatcut-backend-amd-with-cuda:
     <<: *v-chatcut-backend-gpu-base
-    profiles: ["amd-with-cuda"]
+    profiles: ["amd-cuda"]
     image: ${V_CHATCUT_BACKEND_AMD_WITH_CUDA_IMAGE}
     environment:
       <<: *v-chatcut-backend-env
@@ -105,7 +105,7 @@ services:
 
   v-chatcut-frontend-amd-without-cuda:
     <<: *v-chatcut-frontend-base
-    profiles: ["amd-without-cuda"]
+    profiles: ["amd-cpu"]
     image: ${V_CHATCUT_FRONTEND_AMD_IMAGE}
     pull_policy: always
     depends_on:
@@ -114,7 +114,7 @@ services:
 
   v-chatcut-backend-amd-without-cuda:
     <<: *v-chatcut-backend-base
-    profiles: ["amd-without-cuda"]
+    profiles: ["amd-cpu"]
     image: ${V_CHATCUT_BACKEND_AMD_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *v-chatcut-backend-env
@@ -125,7 +125,7 @@ services:
 
   v-chatcut-frontend-arm-with-cuda:
     <<: *v-chatcut-frontend-base
-    profiles: ["arm-with-cuda"]
+    profiles: ["arm-cuda"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
     pull_policy: always
     depends_on:
@@ -134,7 +134,7 @@ services:
 
   v-chatcut-backend-arm-with-cuda:
     <<: *v-chatcut-backend-gpu-base
-    profiles: ["arm-with-cuda"]
+    profiles: ["arm-cuda"]
     image: ${V_CHATCUT_BACKEND_ARM_WITH_CUDA_IMAGE}
     environment:
       <<: *v-chatcut-backend-env
@@ -147,7 +147,7 @@ services:
 
   v-chatcut-frontend-arm-without-cuda:
     <<: *v-chatcut-frontend-base
-    profiles: ["arm-without-cuda"]
+    profiles: ["arm-cpu"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
     pull_policy: always
     depends_on:
@@ -156,7 +156,7 @@ services:
 
   v-chatcut-backend-arm-without-cuda:
     <<: *v-chatcut-backend-base
-    profiles: ["arm-without-cuda"]
+    profiles: ["arm-cpu"]
     image: ${V_CHATCUT_BACKEND_ARM_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *v-chatcut-backend-env
@@ -167,7 +167,7 @@ services:
 
   v-chatcut-frontend-l4t:
     <<: *v-chatcut-frontend-base
-    profiles: ["l4t"]
+    profiles: ["jetson-orin"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
     pull_policy: always
     depends_on:
@@ -176,7 +176,7 @@ services:
 
   v-chatcut-backend-l4t:
     <<: *v-chatcut-backend-gpu-base
-    profiles: ["l4t"]
+    profiles: ["jetson-orin"]
     image: ${V_CHATCUT_BACKEND_L4T_IMAGE}
     environment:
       <<: *v-chatcut-backend-env
@@ -189,7 +189,7 @@ services:
 
   v-chatcut-frontend-thor-spark:
     <<: *v-chatcut-frontend-base
-    profiles: ["thor-spark"]
+    profiles: ["jetson-thor", "dgx-spark"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
     pull_policy: always
     depends_on:
@@ -198,7 +198,7 @@ services:
 
   v-chatcut-backend-thor-spark:
     <<: *v-chatcut-backend-gpu-base
-    profiles: ["thor-spark"]
+    profiles: ["jetson-thor", "dgx-spark"]
     image: ${V_CHATCUT_BACKEND_THOR_SPARK_IMAGE}
     environment:
       <<: *v-chatcut-backend-env

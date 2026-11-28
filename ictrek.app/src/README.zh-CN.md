@@ -1,5 +1,7 @@
 # V-ChatCut
 
+从旧版升级时保留原存储，并显式选择原后端对应的标准 Profile。`amd-with-cuda` → `amd-cuda`、`amd-without-cuda` → `amd-cpu`、`arm-with-cuda` → `arm-cuda`、`arm-without-cuda` → `arm-cpu`、`l4t` → `jetson-orin`、`thor-spark` → `jetson-thor`。 旧 `thor-spark` 在已报告 Spark 设备标识的节点上可选 `dgx-spark`。 API 升级显式传入新 `profiles`，回退时选回旧版本对应选项。应用 API 保持一致。
+
 在 VOS 的「应用管理 → 应用抽屉 → V-ChatCut」分组中打开「API 文档」。
 
 安装后从 VOS 顶层导航的 **V-ChatCut** 入口打开应用。
