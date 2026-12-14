@@ -53,3 +53,7 @@ CUDA profiles prefer NVIDIA NVENC. When the encoder or driver is unavailable, V-
 VOS model traffic now uses `http://v-scheduler:8080`. Settings automatically load the current VOS user's visible models from `/api/v1/models` and filter by declared `endpoints`; Refresh reloads the list without replacing saved choices. Explicit endpoints take precedence; native models with empty endpoint lists use the gateway's declared-capability mapping. Fully untyped models (cloud model-API passthrough) follow the gateway chat fallback and are offered only for chat, except models declared as embedding; untyped models never appear in image, video, voice, transcription or music lists. Upstream addresses and credentials remain managed by V-Scheduler.
 
 Existing model/voice selections, preferred providers, projects and user directories are preserved. Persisted `vrouter`, `LLM_VROUTER_*` and `V_ROUTER_*` identifiers remain a compatibility storage format, not a connection to the retired service. Unavailable saved models are retained for explicit reselection; rollback requires no configuration rewrite.
+
+## Offline startup and storage
+
+Offline startup requires cached images for the selected platform and the original writable storage. The app recreates its temporary runtime directory. Keep the hidden .vos-volume-id file with the data. If the log shows VOS storage not ready, restore the original mount and marker before enabling the app again. Online features still require connectivity. APIs, ports and authentication are unchanged.

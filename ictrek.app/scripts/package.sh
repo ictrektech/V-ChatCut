@@ -286,5 +286,6 @@ TAR_FILES=(.env manifest.yml docker-compose.yml configs.yml routers.yml icon.png
 tar czf "$APP_TARBALL" -C "$STAGE_DIR" "${TAR_FILES[@]}"
 cp "$APP_TARBALL" "${PACKAGE_ROOT}/app.tar.gz"
 tar cf "$PACKAGE_PATH" -C "$PACKAGE_ROOT" app.tar.gz
+python3 "$(dirname "${BASH_SOURCE[0]}")/check_offline.py" "$APP_TARBALL"
 verify_package "$PACKAGE_PATH" "$APP_TARBALL"
 log "Package created: ${PACKAGE_PATH}"

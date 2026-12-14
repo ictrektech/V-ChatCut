@@ -20,6 +20,11 @@ x-v-chatcut-backend-env: &v-chatcut-backend-env
 
 x-v-chatcut-frontend-base: &v-chatcut-frontend-base
   restart: unless-stopped
+  volumes:
+    - type: bind
+      source: /var/run/vos/apps/com.ictrek.v-chatcut
+      target: /var/run/vos/apps/com.ictrek.v-chatcut
+      bind: {create_host_path: true}
   environment:
     VOS_APP_VERSION: __APP_VERSION__
   networks:
@@ -55,9 +60,43 @@ x-v-chatcut-backend-base: &v-chatcut-backend-base
       aliases:
         - v-chatcut-backend
   environment: *v-chatcut-backend-env
+  entrypoint:
+    - /bin/sh
+    - -ec
+    - |
+      fail() { echo 'VOS storage not ready: check the original data mount' >&2; exit 1; }
+      # Reject read-only mounts and an unmounted /share on the root filesystem.
+      awk '$$5 == "/data" && $$6 ~ /^rw(,|$$)/ && $$4 !~ /^\/share\// {ok=1} END {exit !ok}' /proc/self/mountinfo || fail
+      test -w /data || fail
+      # Keep the witness outside user data. Never initialize a replacement directory.
+      test ! -L /data/.vos-volume-id || fail
+      if test -f /vos-check/id; then
+        test -s /vos-check/id && test -f /data/.vos-volume-id && test "$$(cat /vos-check/id)" = "$$(cat /data/.vos-volume-id)" || fail
+      else
+        if test ! -e /data/.vos-volume-id; then
+          (set -C; cat /proc/sys/kernel/random/uuid > /data/.vos-volume-id) || fail
+        fi
+        test -s /data/.vos-volume-id || fail
+        cp /data/.vos-volume-id /vos-check/new && mv /vos-check/new /vos-check/id || fail
+      fi
+      exec "$$@"
+    - storage-check
+  command: ["dumb-init", "--", "/usr/local/bin/v-chatcut-backend-entrypoint", "node", "vos-dist/server.mjs"]
   volumes:
-    - ${VOS_APP_STORAGE_PATH}/data:/data
-    - ${VOS_APP_EXPOSED_PATH:-}:/exposed:rslave,ro
+    - type: bind
+      source: /var/run/vos/apps/com.ictrek.v-chatcut
+      target: /var/run/vos/apps/com.ictrek.v-chatcut
+      bind: {create_host_path: true}
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/data
+      target: /data
+      bind: {create_host_path: false}
+    - storage-check:/vos-check
+    - type: bind
+      source: ${VOS_APP_EXPOSED_PATH:-}
+      target: /exposed
+      read_only: true
+      bind: {create_host_path: false, propagation: rslave}
   labels:
     - "traefik.enable=true"
     - "traefik.docker.network=vos_default"
@@ -85,7 +124,7 @@ services:
     <<: *v-chatcut-frontend-base
     profiles: ["amd-cuda"]
     image: ${V_CHATCUT_FRONTEND_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-amd-with-cuda:
         condition: service_healthy
@@ -101,13 +140,13 @@ services:
       CC_RENDER_GL: angle-egl
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
       NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video,graphics}
-    pull_policy: always
+    pull_policy: missing
 
   v-chatcut-frontend-amd-without-cuda:
     <<: *v-chatcut-frontend-base
     profiles: ["amd-cpu"]
     image: ${V_CHATCUT_FRONTEND_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-amd-without-cuda:
         condition: service_healthy
@@ -121,13 +160,13 @@ services:
       OPENCHATCUT_PROFILE: amd-without-cuda
       OPENCHATCUT_DISABLE_HARDWARE_ENCODING: "true"
       CC_RENDER_GL: swangle
-    pull_policy: always
+    pull_policy: missing
 
   v-chatcut-frontend-arm-with-cuda:
     <<: *v-chatcut-frontend-base
     profiles: ["arm-cuda"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-arm-with-cuda:
         condition: service_healthy
@@ -143,13 +182,13 @@ services:
       CC_RENDER_GL: angle-egl
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
       NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video,graphics}
-    pull_policy: always
+    pull_policy: missing
 
   v-chatcut-frontend-arm-without-cuda:
     <<: *v-chatcut-frontend-base
     profiles: ["arm-cpu"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-arm-without-cuda:
         condition: service_healthy
@@ -163,13 +202,13 @@ services:
       OPENCHATCUT_PROFILE: arm-without-cuda
       OPENCHATCUT_DISABLE_HARDWARE_ENCODING: "true"
       CC_RENDER_GL: swangle
-    pull_policy: always
+    pull_policy: missing
 
   v-chatcut-frontend-l4t:
     <<: *v-chatcut-frontend-base
     profiles: ["jetson-orin"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-l4t:
         condition: service_healthy
@@ -185,13 +224,13 @@ services:
       CC_RENDER_GL: angle-egl
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
       NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video,graphics}
-    pull_policy: always
+    pull_policy: missing
 
   v-chatcut-frontend-thor-spark:
     <<: *v-chatcut-frontend-base
     profiles: ["jetson-thor", "dgx-spark"]
     image: ${V_CHATCUT_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       v-chatcut-backend-thor-spark:
         condition: service_healthy
@@ -207,8 +246,11 @@ services:
       CC_RENDER_GL: angle-egl
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
       NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video,graphics}
-    pull_policy: always
+    pull_policy: missing
 
 networks:
   vos_default:
     external: true
+
+volumes:
+  storage-check: {}
