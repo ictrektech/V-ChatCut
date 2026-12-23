@@ -644,3 +644,9 @@ Existing model/voice selections, preferred providers, projects and user director
 ## VOS API reference
 
 The VOS sidebar includes the bilingual [API guide](docs/api-reference.en.md): MCP initialization, per-user access tokens, provider settings, export jobs, cancellation and all native browser-connected tool schemas. [中文参考](docs/api-reference.zh.md). Regenerate documentation schemas with `npx tsx scripts/generate-api-reference.mts`; current-session `tools/list` remains authoritative, especially for offline/progressive sessions. Documentation ships with the next app release; no image is published in this task.
+
+### VAI build notifications
+
+GitHub Actions reports completed builds to the VAI Feishu group using repository secrets `FEISHU_APP_ID`, `FEISHU_APP_SECRET` and `VAI_FEISHU_CHAT_ID`. Failures include job and step details when available, plus a link to the run. VOS store publication is reported separately by vos-publisher.
+
+For image builds, sync `.github/vai_notify.py` with the source and install Python 3. The build host uses `~/.feishu.json` and resolves the unique VAI group unless `VAI_FEISHU_CHAT_ID` is set. Notification failures preserve the build exit code. Covered scripts: `vos_docker/build_image.sh`.
