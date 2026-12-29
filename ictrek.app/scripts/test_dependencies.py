@@ -10,14 +10,14 @@ from resolve_dependencies import appstore_version, resolve_dependencies
 class DependencyTests(unittest.TestCase):
     def test_latest_release_is_written_into_requirement(self):
         manifest = {'dependencies': {'apps': [{'id': 'com.ictrek.v-scheduler', 'version': 'latest'}]}}
-        release = {'tag_name': 'v0.0.24', 'published_at': '2026-10-16', 'assets': [{'name': 'v_scheduler_0.0.24_pull.tar'}]}
+        release = {'id': 'com.ictrek.v-scheduler', 'repository': 'ictrektech/V-Scheduler', 'channel': 'stable', 'version': '0.0.24', 'tag_name': 'v0.0.24', 'published_at': '2026-10-16', 'assets': [{'name': 'v_scheduler_0.0.24_pull.tar', 'size': 512, 'state': 'uploaded', 'digest': 'sha256:' + 'a'*64}]}
         with patch.dict(os.environ, {'VOS_DEPENDENCY_CATALOG_URL': ''}), patch('urllib.request.urlopen', return_value=io.BytesIO(json.dumps(release).encode())):
             resolve_dependencies(manifest, {'com.ictrek.v-scheduler': 'ictrektech/V-Scheduler'})
         self.assertEqual(manifest['dependencies']['apps'][0]['version'], '>=0.0.24')
 
     def test_release_without_package_is_rejected(self):
         manifest = {'dependencies': {'apps': [{'id': 'com.ictrek.v-scheduler'}]}}
-        release = {'tag_name': 'v0.0.24', 'published_at': '2026-10-16', 'assets': []}
+        release = {'id': 'com.ictrek.v-scheduler', 'repository': 'ictrektech/V-Scheduler', 'channel': 'stable', 'version': '0.0.24', 'tag_name': 'v0.0.24', 'published_at': '2026-10-16', 'assets': []}
         with patch.dict(os.environ, {'VOS_DEPENDENCY_CATALOG_URL': ''}), patch('urllib.request.urlopen', return_value=io.BytesIO(json.dumps(release).encode())), self.assertRaisesRegex(ValueError, 'no VOS pull package'):
             resolve_dependencies(manifest, {'com.ictrek.v-scheduler': 'ictrektech/V-Scheduler'})
 
